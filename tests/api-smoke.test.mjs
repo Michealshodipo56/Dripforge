@@ -37,6 +37,13 @@ test('API starts safely without worker credentials and protects private routes',
   const healthBody = await health.json();
   assert.equal(healthBody.status, 'ok');
   assert.equal(healthBody.workerEnabled, false);
+  const dashboard = await fetch(root + '/');
+  assert.equal(dashboard.status, 200);
+  assert.match(dashboard.headers.get('content-security-policy'), /connect-src 'self'/);
+  const html = await dashboard.text();
+  assert.match(html, /Read-only mode/);
+  assert.doesNotMatch(html, /id="url"|Start agent|localStorage|sessionStorage/);
+
   const unauthorized = await fetch(root + '/api/jobs');
   assert.equal(unauthorized.status, 401);
   const jobs = await fetch(root + '/api/jobs', { headers: { authorization: 'Bearer ' + token } });
