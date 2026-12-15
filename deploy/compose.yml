@@ -1,4 +1,4 @@
-# MVP only: Docker socket access grants host-equivalent control. Restrict this service to a dedicated VM.
+# Read-only GitHub dashboard. This stack cannot launch coding jobs.
 services:
   api:
     build:
@@ -9,10 +9,21 @@ services:
     ports:
       - "127.0.0.1:4118:4118"
     volumes:
-      - dripforge-data:/data
-      - /var/run/docker.sock:/var/run/docker.sock
+      - dripforge-control-data:/data
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     environment:
       PORT: "4118"
       DATA_FILE: /data/jobs.json
+      ENABLE_UNSAFE_WORKER: disabled
+      MODEL_API_KEY: ""
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4118/health').then(async r=>{if(!r.ok||(await r.json()).workerEnabled!==false)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
 volumes:
-  dripforge-data:
+  dripforge-control-data:

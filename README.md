@@ -2,7 +2,7 @@
 
 Autonomous GitHub issue solving with real sandboxed execution, reproducible validation, and CI-aware pull requests.
 
-> **Status:** foundation in progress. The autonomous agent, production sandbox, and GitHub integration are not yet operational.
+> **Status:** the single-account dashboard can read assigned issues and inspect GitHub checks for existing jobs. The default deployment cannot run a coding agent. Multi-account auth, isolated execution, and automatic CI repair are not ready. See the [read-only deployment guide](docs/mvp-deployment.md).
 
 ## Architecture
 
