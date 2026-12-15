@@ -120,10 +120,20 @@ $('jobsReload').onclick = jobs;
 try {
   const response = await fetch('/health');
   if (!response.ok) throw Error('Health check failed');
-  workerEnabled = (await response.json()).workerEnabled === true;
+  const health = await response.json();
+  workerEnabled = health.workerEnabled === true;
+  if (health.hosted && health.configured === false) {
+    $('mode').textContent = 'Read-only mode. This dashboard is live. GitHub access needs to be configured by the site owner.';
+    $('connect').disabled = true;
+    $('token').disabled = true;
+    $('status').textContent = 'Waiting for GitHub configuration.';
+  } else {
   $('mode').textContent = workerEnabled
     ? 'This dashboard only monitors issues and existing jobs. The server reports a worker enabled.'
-    : 'Read-only mode. Browse assigned issues and inspect CI for existing jobs. Coding and PR creation are off.';
+    : health.hosted
+      ? 'Read-only mode. Browse assigned GitHub issues. Agent jobs are not hosted here.'
+      : 'Read-only mode. Browse assigned issues and inspect CI for existing jobs. Coding and PR creation are off.';
+  }
 } catch {
   $('mode').textContent = 'Could not confirm the server mode. This dashboard does not launch coding jobs.';
 }

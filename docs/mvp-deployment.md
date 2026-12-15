@@ -10,3 +10,7 @@ This installs the single-admin dashboard, not the coding agent. It can list assi
 The API image contains no Docker client and runs as an unprivileged user. Compose provides no Docker socket, clears model credentials, sets the coding-worker switch to disabled even if present in `.env`, and mounts a dedicated state volume for the dashboard. The new volume does not import old prototype job records automatically. Keep any old volume unchanged if you need those records.
 
 The prototype source is still present for development. Do not run it on a shared host. A separately isolated execution service with no raw credentials, an authorization boundary, and an audited end-to-end test are required before enabling automated changes.
+
+## Vercel
+
+The GitHub-connected Vercel project uses `vercel.json` to deploy the dashboard and a read-only function. There is no job store or worker on Vercel. Configure `ADMIN_TOKEN` (at least 24 random characters) and a scoped, read-only `GITHUB_TOKEN` in Vercel Production Environment Variables as secrets, then redeploy. Before both are configured, the site reports that GitHub access is unavailable. It never fetches GitHub data without the admin token, and never forwards non-GET commands.
